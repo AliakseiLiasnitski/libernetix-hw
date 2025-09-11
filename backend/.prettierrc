@@ -1,0 +1,13 @@
+{
+  "editorconfig": "true",
+  "singleQuote": true,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": ["**/*.yml"],
+      "options": {
+        "singleQuote": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3001}:${PORT:-3001}"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3001}
+      API_PREFIX: ${API_PREFIX:-/api}
+      GATE_API_URL: ${GATE_API_URL}
+      GATE_API_KEY: ${GATE_API_KEY}
+      GATE_S2S_TOKEN: ${GATE_S2S_TOKEN}
+      GATE_BRAND_ID: ${GATE_BRAND_ID}
+      RATE_LIMIT_TTL: ${RATE_LIMIT_TTL:-60}
+      RATE_LIMIT_LIMIT: ${RATE_LIMIT_LIMIT:-100}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    command: npm run start:dev
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      PORT: 3000
+      REACT_APP_PAYMENT_API_URL: ${REACT_APP_PAYMENT_API_URL:-http://localhost:3001/api}
+      REACT_APP_PAYMENT_API_VERSION: ${REACT_APP_PAYMENT_API_VERSION:-v1}
+      REACT_APP_SUCCESS_REDIRECT: ${REACT_APP_SUCCESS_REDIRECT:-http://localhost:3000/success}
+      REACT_APP_FAILURE_REDIRECT: ${REACT_APP_FAILURE_REDIRECT:-http://localhost:3000/failure}
+    command: pnpm start
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

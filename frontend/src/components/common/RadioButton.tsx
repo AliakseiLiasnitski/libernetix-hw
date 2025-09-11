@@ -4,12 +4,12 @@ interface RadioButtonProps {
   name: string;
   value: string;
   checked: boolean;
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
   label: string;
   className?: string;
 }
 
-const RadioButton: React.FC<RadioButtonProps> = ({
+export const RadioButton: React.FC<RadioButtonProps> = ({
   name,
   value,
   checked,
@@ -25,7 +25,7 @@ const RadioButton: React.FC<RadioButtonProps> = ({
         name={name}
         value={value}
         checked={checked}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         className="w-5 h-5 mr-3 cursor-pointer"
       />
       <label
@@ -37,5 +37,3 @@ const RadioButton: React.FC<RadioButtonProps> = ({
     </div>
   );
 };
-
-export default RadioButton;

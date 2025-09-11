@@ -1,12 +1,12 @@
-import React from "react";
-import PaymentForm from "./components/forms/PaymentForm";
-import "./App.css";
+import { getRoutes } from "./routes";
+import { ProductsProvider } from "./contexts/ProductsContext";
+import { IntentProvider } from "./contexts/IntentContext";
 
 function App() {
   return (
-    <div className="App">
-      <PaymentForm />
-    </div>
+    <ProductsProvider>
+      <IntentProvider>{getRoutes()}</IntentProvider>
+    </ProductsProvider>
   );
 }
 

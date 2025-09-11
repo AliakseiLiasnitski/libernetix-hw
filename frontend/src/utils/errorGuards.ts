@@ -1,0 +1,3 @@
+export const isAbortError = (err: unknown): err is DOMException => {
+  return err instanceof DOMException && err.name === 'AbortError';
+};
