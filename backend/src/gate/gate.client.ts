@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import axiosRetry from 'axios-retry';
-import { GateCreatePurchaseRequest, GatePurchaseResponse, GateS2SRequest } from '../types/gate.type';
+import { GateCreatePurchaseRequest, GatePurchaseResponse, GateS2SRequest, Gate3DSCallbackResponse } from '../types/gate.type';
 import { handleAxiosError } from '../utils/error';
 import { maskSensitiveData } from '../utils/mask-sensitive-data';
 import { maskCardNumber } from '../utils/mask-card-number';
@@ -137,6 +137,24 @@ export class GateClient {
 
     } catch (error) {
       this.handleGateError(error, 'processS2SPayment');
+    }
+  }
+
+  public async process3DSCallback(callbackUrl: string, body: { MD: string; PaRes: string }): Promise<Gate3DSCallbackResponse> {
+    this.logger.log(`Processing 3DS callback for order`);
+
+    try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      };
+
+      const response = await this.client.post(callbackUrl, body, { headers });
+
+      this.logger.log(`3DS callback processed successfully: ${response.status}`);
+      return response.data;
+
+    } catch (error) {
+      this.handleGateError(error, 'process3DSCallback');
     }
   }
 

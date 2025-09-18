@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Ip, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Ip, Param, Post, Req, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { IntentService } from './intent.service';
 import { CreateIntentDto } from './dto/create-intent.dto';
 import { IntentResponseDto } from './dto/intent.dto';
 import { PaymentIntentBodyDto } from './dto/execute-intent.dto';
+import { Handle3DSCallbacBodyDto } from './dto/hendle-3ds-callback.dto';
 
 @Controller('intent')
 export class IntentController {
@@ -38,5 +40,33 @@ export class IntentController {
       remoteIp: ip,
       userAgent: (req.headers['user-agent'] as string) || '',
     });
+  }
+
+  @Post('/3ds-callback')
+  async handle3DSCallback(
+    @Body() body: Handle3DSCallbacBodyDto,
+    @Query('callback_url') callbackUrl: string,
+    @Res() res: Response,
+  ) {
+    try {
+      if (!body.PaRes) {
+        return res.redirect("/failure?reason=missing_pares");
+      }
+      if (!callbackUrl) {
+        return res.redirect("/failure?reason=missing_callback_url");
+      }
+
+      const response = await this.intentService.handle3DSCallback(callbackUrl, body);
+
+      if (response.status === "executed") {
+        return res.redirect("/success");
+      } else if (response.status === "pending") {
+        return res.redirect("/pending");
+      } else {
+        return res.redirect("/failure?reason=payment_error");
+      }
+    } catch (err) {
+      return res.redirect("/failure?reason=callback_error");
+    }
   }
 }

@@ -1,10 +1,24 @@
 services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - app-network
+
   backend:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    ports:
-      - "${PORT:-3001}:${PORT:-3001}"
+    expose:
+      - "3001"
     env_file:
       - .env
     environment:
@@ -26,16 +40,16 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     env_file:
       - .env
     environment:
       PORT: 3000
-      REACT_APP_PAYMENT_API_URL: ${REACT_APP_PAYMENT_API_URL:-http://localhost:3001/api}
+      REACT_APP_PAYMENT_API_URL: ${REACT_APP_PAYMENT_API_URL:-https://localhost/api}
       REACT_APP_PAYMENT_API_VERSION: ${REACT_APP_PAYMENT_API_VERSION:-v1}
-      REACT_APP_SUCCESS_REDIRECT: ${REACT_APP_SUCCESS_REDIRECT:-http://localhost:3000/success}
-      REACT_APP_FAILURE_REDIRECT: ${REACT_APP_FAILURE_REDIRECT:-http://localhost:3000/failure}
+      REACT_APP_SUCCESS_REDIRECT: ${REACT_APP_SUCCESS_REDIRECT:-https://localhost/success}
+      REACT_APP_FAILURE_REDIRECT: ${REACT_APP_FAILURE_REDIRECT:-https://localhost/failure}
     command: pnpm start
     depends_on:
       - backend

@@ -14,6 +14,44 @@ import { PaymentMethod } from "../../enums/paymentMethod";
 import { validatePaymentField } from "../../utils/validation/paymentValidation";
 import { executeIntent } from "../../repositories/payment-api/executeIntent";
 
+const handle3DSRedirect = (response: any) => {
+  if (response.status !== "3DS_required") return;
+
+  const { Method, PaReq, MD, URL, callback_url } = response;
+
+  const form = document.createElement("form");
+  form.method = Method || "POST";
+  form.action = URL;
+  form.style.display = "none";
+
+  const paReqInput = document.createElement("input");
+  paReqInput.type = "hidden";
+  paReqInput.name = "PaReq";
+  paReqInput.value = PaReq;
+  form.appendChild(paReqInput);
+
+  if (MD) {
+    const mdInput = document.createElement("input");
+    mdInput.type = "hidden";
+    mdInput.name = "MD";
+    mdInput.value = MD;
+    form.appendChild(mdInput);
+  }
+
+  const termUrlInput = document.createElement("input");
+  termUrlInput.type = "hidden";
+  termUrlInput.name = "TermUrl";
+  // Force HTTPS for 3DS callback
+  const origin = window.location.origin.replace("http://", "https://");
+  termUrlInput.value = `${origin}/intent/3ds-callback?callback_url=${encodeURIComponent(
+    callback_url
+  )}`;
+  form.appendChild(termUrlInput);
+
+  document.body.appendChild(form);
+  form.submit();
+};
+
 interface PaymentFormProps {
   intent: IntentEntity;
 }
@@ -89,6 +127,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ intent }) => {
 
       if (res.status === "executed") {
         navigate("/success");
+      } else if (res.status === "3DS_required") {
+        handle3DSRedirect(res);
       } else {
         navigate("/failure");
       }

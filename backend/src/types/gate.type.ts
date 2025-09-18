@@ -55,3 +55,8 @@ export interface GateS2SResponse {
   callback_url?: string;
   [key: string]: any;
 }
+
+export interface Gate3DSCallbackResponse {
+  status: 'executed' | 'authorized' | 'pending' | 'error';
+  [key: string]: any;
+}
